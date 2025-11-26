@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Expressa+ - Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>𝑒𝓍𝓅𝓇𝑒𝓈𝓈𝒶+</h1>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="explore.html">Explorar</a>
+        <a href="upload.html">Postar</a>
+        <a href="profile.html">Perfil</a>
+        <button class="btn notif">🔔 Notificações</button>
+        <a href="register.html" class="btn">Cadastrar</a>
+    </nav>
+</header>
+
+<main>
+    <div class="container">
+        <h2>Login</h2>
+        <form id="loginForm">
+            <input type="email" name="email" placeholder="Email" required>
+            <input type="password" name="password" placeholder="Senha" required>
+            <button type="submit">Logar</button>
+        </form>
+        <div id="loginMsg"></div>
+    </div>
+</main>
+
+<footer>
+    <p>&copy; 2025 Expressa+</p>
+</footer>
+
+<script>
+document.getElementById('loginForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const formData = new FormData(this);
+    fetch('api/login.php', {method:'POST', body: formData})
+    .then(res => res.text())
+    .then(res => {
+        if(res.includes('inválidos')){
+            document.getElementById('loginMsg').innerText = res;
+        } else {
+            window.location.href = 'index.html';
+        }
+    });
+});
+</script>
+</body>
+</html>
+
+

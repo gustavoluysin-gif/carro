@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Expressa+</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>𝑒𝓍𝓅𝓇𝑒𝓈𝓈𝒶+ </h1>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="explore.html">Explorar</a>
+        <a href="upload.html">Postar</a>
+        <a href="profile.html">Perfil</a>
+        <button class="btn notif"> Notificações</button>
+        <div class="notif-container" id="notifContainer">
+            <ul id="notifList">
+                <li>Nenhuma notificação ainda</li>
+            </ul>
+        </div>
+        <a href="register.html" class="btn">Cadastrar</a>
+        <a href="login.html" class="btn">Logar</a>
+    </nav>
+</header>
+
+<main>
+    <div class="container" id="posts-container">
+        <!-- Posts carregados via JS -->
+    </div>
+</main>
+
+<footer>
+    <p>&copy; 2025 Expressa+</p>
+</footer>
+
+<script>
+/* ======== Feed de Posts ======== */
+function loadPosts() {
+    fetch('api/get_posts.php')
+    .then(res => res.json())
+    .then(posts => {
+        const container = document.getElementById('posts-container');
+        container.innerHTML = '';
+        if(posts.length === 0){
+            container.innerHTML = '<p>Nenhuma postagem ainda. Faça seu primeiro post!</p>';
+            return;
+        }
+
+        posts.forEach((post, index) => {
+            const div = document.createElement('div');
+            div.className = 'post';
+
+            // Verifica se é vídeo ou imagem
+            const ext = post.image.split('.').pop().toLowerCase();
+            let media = '';
+            if(['mp4','webm','ogg'].includes(ext)){
+                media = `<video controls src="uploads/${post.image}" width="100%"></video>`;
+            } else {
+                media = `<img src="uploads/${post.image}" alt="">`;
+            }
+
+            div.innerHTML = `
+                ${media}
+                <div class="post-content">
+                    <p><strong>${post.username}</strong></p>
+                    <p>${post.description}</p>
+                    <p>Tags: ${post.tags}</p>
+                    <button class="like-btn" onclick="likePost(${post.id}, this)">❤️ ${post.likes}</button>
+                    <a href="post.html?id=${post.id}">Comentários</a>
+                </div>
+            `;
+
+            container.appendChild(div);
+
+            // Efeito fade-in 3D sequencial
+            setTimeout(() => {
+                div.classList.add('visible');
+            }, index * 150);
+        });
+    });
+}
+
+/* ======== Curtidas ======== */
+function likePost(postId, btn){
+    fetch('api/like.php', {
+        method:'POST',
+        headers: {'Content-Type':'application/x-www-form-urlencoded'},
+        body:`post_id=${postId}`
+    }).then(()=>{
+        let count = parseInt(btn.innerText.split(' ')[1]);
+        btn.innerText = `❤️ ${count + 1}`;
+    });
+}
+
+/* ======== Notificações Dropdown ======== */
+const notifBtn = document.querySelector('.btn.notif');
+const notifContainer = document.getElementById('notifContainer');
+
+notifBtn.addEventListener('click', () => {
+    notifContainer.style.display = notifContainer.style.display === 'block' ? 'none' : 'block';
+});
+
+document.addEventListener('click', (e) => {
+    if(!notifContainer.contains(e.target) && !notifBtn.contains(e.target)){
+        notifContainer.style.display = 'none';
+    }
+});
+
+/* ======== Carregar Posts ao abrir ======== */
+loadPosts();
+</script>
+</body>
+</html>

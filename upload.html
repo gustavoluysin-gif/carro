@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Expressa+ - Postar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>𝑒𝓍𝓅𝓇𝑒𝓈𝓈𝒶+</h1>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="explore.html">Explorar</a>
+        <a href="profile.html">Perfil</a>
+        <button class="btn notif">🔔 Notificações</button>
+        <a href="register.html" class="btn">Cadastrar</a>
+        <a href="login.html" class="btn">Logar</a>
+    </nav>
+</header>
+
+<main>
+    <div class="container">
+        <h2>Postar Imagem</h2>
+        <form id="uploadForm">
+            <input type="file" name="image" required>
+            <input type="text" name="description" placeholder="Descrição da imagem">
+            <input type="text" name="tags" placeholder="Tags separadas por vírgula">
+            <button type="submit">Postar</button>
+        </form>
+        <div id="uploadMsg"></div>
+    </div>
+</main>
+
+<footer>
+    <p>&copy; 2025 Expressa+</p>
+</footer>
+
+<script>
+document.getElementById('uploadForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const formData = new FormData(this);
+    fetch('api/upload_post.php', {method: 'POST', body: formData})
+    .then(res => res.text())
+    .then(res => {
+        document.getElementById('uploadMsg').innerText = res.includes('Erro') ? res : 'Imagem postada com sucesso!';
+        if(!res.includes('Erro')){
+            setTimeout(()=>{window.location.href='index.html'}, 1500);
+        }
+    });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Expressa+ - Post</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>𝑒𝓍𝓅𝓇𝑒𝓈𝓈𝒶+</h1>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="explore.html">Explorar</a>
+        <a href="upload.html">Postar</a>
+        <a href="profile.html">Perfil</a>
+        <button class="btn notif">🔔 Notificações</button>
+        <a href="register.html" class="btn">Cadastrar</a>
+        <a href="login.html" class="btn">Logar</a>
+    </nav>
+</header>
+
+<main>
+    <div class="container" id="post-container"></div>
+
+    <div class="container">
+        <h3>Adicionar Comentário</h3>
+        <form id="commentForm">
+            <textarea name="comment" placeholder="Seu comentário" required></textarea>
+            <button type="submit">Comentar</button>
+        </form>
+        <div id="commentMsg"></div>
+    </div>
+</main>
+
+<footer>
+    <p>&copy; 2025 Expressa+</p>
+</footer>
+
+<script>
+// Pega o ID do post da URL
+const postId = new URLSearchParams(window.location.search).get('id');
+
+// Carrega post
+function loadPost(){
+    fetch('api/get_posts.php')
+    .then(res => res.json())
+    .then(posts => {
+        const post = posts.find(p => p.id == postId);
+        if(post){
+            const container = document.getElementById('post-container');
+            container.innerHTML = `
+                <div class="post">
+                    <img src="uploads/${post.image}" alt="">
+                    <div class="post-content">
+                        <p><strong>${post.username}</strong></p>
+                        <p>${post.description}</p>
+                        <p>Tags: ${post.tags}</p>
+                        <button class="like-btn" onclick="likePost(${post.id}, this)">❤️ ${post.likes}</button>
+                    </div>
+                    <div id="comments-container"></div>
+                </div>
+            `;
+            loadComments();
+        }
+    });
+}
+
+// Curtir post
+function likePost(postId, btn){
+    fetch('api/like.php', {
+        method:'POST',
+        headers: {'Content-Type':'application/x-www-form-urlencoded'},
+        body:`post_id=${postId}`
+    }).then(()=>{
+        let count = parseInt(btn.innerText.split(' ')[1]);
+        btn.innerText = `❤️ ${count + 1}`;
+    });
+}
+
+// Carregar comentários
+function loadComments(){
+    fetch(`api/get_comments.php?post_id=${postId}`)
+    .then(res=>res.json())
+    .then(comments=>{
+        const div = document.getElementById('comments-container');
+        div.innerHTML = '<h3>Comentários</h3>';
+        comments.forEach(c=>{
+            const p = document.createElement('p');
+            p.innerHTML = `<strong>${c.username}:</strong> ${c.comment}`;
+            div.appendChild(p);
+        });
+    });
+}
+
+// Enviar comentário via AJAX
+document.getElementById('commentForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const formData = new FormData(this);
+    formData.append('post_id', postId);
+    fetch('api/comments.php', {method:'POST', body: formData})
+    .then(()=> {
+        document.getElementById('commentForm').reset();
+        document.getElementById('commentMsg').innerText = 'Comentário enviado!';
+        loadComments();
+    });
+});
+
+loadPost();
+</script>
+</body>
+</html>
